@@ -25,15 +25,18 @@ Route::get('/layanan/{slug}', [\App\Http\Controllers\ServiceController::class, '
 Route::get('/fasilitas', [\App\Http\Controllers\FacilityController::class, 'index']);
 Route::get('/fasilitas/{slug}', [\App\Http\Controllers\FacilityController::class, 'show']);
 
-// Pengaduan — sekarang React (bukan Livewire)
-Route::get('/pengaduan', fn () => Inertia::render('Complaint'));
-Route::get('/cek-pengaduan', fn () => Inertia::render('ComplaintStatus'));
+// Pengaduan — dialihkan ke portal Lapor Konawe (Kekerasan Anak & Perempuan)
+Route::get('/pengaduan', fn () => redirect()->away(config('services.lapor.url')));
 
-// ── API Routes (used by React frontend) ───────────────────────────────────────
-Route::prefix('api')->group(function () {
-    Route::post('/pengaduan', [\App\Http\Controllers\Api\ComplaintApiController::class, 'store']);
-    Route::get('/pengaduan/{ticketNumber}', [\App\Http\Controllers\Api\ComplaintApiController::class, 'show']);
-});
+// Tampilan lapor lokal disembunyikan sementara (tidak dihapus agar mudah diaktifkan kembali)
+// Route::get('/pengaduan', fn () => Inertia::render('Complaint'));
+// Route::get('/cek-pengaduan', fn () => Inertia::render('ComplaintStatus'));
+//
+// // ── API Routes (used by React frontend) ───────────────────────────────────────
+// Route::prefix('api')->group(function () {
+//     Route::post('/pengaduan', [\App\Http\Controllers\Api\ComplaintApiController::class, 'store']);
+//     Route::get('/pengaduan/{ticketNumber}', [\App\Http\Controllers\Api\ComplaintApiController::class, 'show']);
+// });
 
 // Fallback redirect for external image URLs accidentally requested via /storage/
 Route::get('/storage/{url}', function () {

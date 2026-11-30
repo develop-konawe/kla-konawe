@@ -173,6 +173,7 @@ export interface AgendaEvent {
 
 // Inertia page props
 export interface SharedProps {
+    laporUrl?: string;
     flash?: {
         success?: string;
         error?: string;

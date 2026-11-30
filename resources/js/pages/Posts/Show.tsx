@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { motion } from 'framer-motion';
 import { useState } from 'react';
+import { useLaporUrl } from '../../constants/links';
 import AppLayout from '../../layouts/AppLayout';
 import { type Post } from '../../types';
 
@@ -16,6 +17,7 @@ function getImageUrl(path?: string | null): string {
 }
 
 export default function PostShow({ post, relatedPosts = [] }: PostShowProps) {
+    const laporUrl = useLaporUrl();
     const [copied, setCopied] = useState(false);
 
     const date = post.published_at ? new Date(post.published_at) : null;
@@ -367,13 +369,14 @@ export default function PostShow({ post, relatedPosts = [] }: PostShowProps) {
                             <p className="text-xs text-red-100 leading-relaxed mb-4">
                                 Jangan ragu melapor. UPTD PPA Konawe menjamin perlindungan identitas pelapor dan korban secara rahasia.
                             </p>
-                            <Link
-                                href="/pengaduan"
-                                prefetch="hover"
+                            <a
+                                href={laporUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
                                 className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-white text-red-600 font-bold text-xs shadow-md hover:bg-red-50 transition active:scale-95"
                             >
                                 Kirim Laporan Sekarang
-                            </Link>
+                            </a>
                         </div>
                     </motion.div>
                 </div>

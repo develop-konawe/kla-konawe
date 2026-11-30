@@ -37,7 +37,7 @@ class HandleInertiaRequests extends Middleware
     {
         return [
             ...parent::share($request),
-            //
+            'laporUrl' => config('services.lapor.url'),
         ];
     }
 }

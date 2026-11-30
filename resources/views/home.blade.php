@@ -18,7 +18,7 @@
                 <a href="/layanan" class="bg-primary-600 text-white hover:bg-primary-700 font-black py-4 px-8 rounded-full shadow-lg shadow-primary-500/30 hover-lift text-lg">
                     Cari Layanan Publik
                 </a>
-                <a href="/pengaduan" class="bg-white text-gray-900 hover:text-secondary-600 font-black py-4 px-8 rounded-full shadow-lg border border-gray-100 hover-lift text-lg flex items-center justify-center space-x-2">
+                <a href="{{ config('services.lapor.url') }}" target="_blank" rel="noopener noreferrer" class="bg-white text-gray-900 hover:text-secondary-600 font-black py-4 px-8 rounded-full shadow-lg border border-gray-100 hover-lift text-lg flex items-center justify-center space-x-2">
                     <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
                     <span>Lapor & Pengaduan</span>
                 </a>
@@ -81,7 +81,7 @@
             
             <div class="grid grid-cols-1 gap-8 max-w-2xl mx-auto">
                 <!-- Pengaduan Card -->
-                <a href="/pengaduan" class="group block relative rounded-3xl overflow-hidden hover-lift">
+                <a href="{{ config('services.lapor.url') }}" target="_blank" rel="noopener noreferrer" class="group block relative rounded-3xl overflow-hidden hover-lift">
                     <div class="absolute inset-0 bg-gradient-to-br from-secondary-500 to-red-500 opacity-90"></div>
                     <div class="absolute -left-10 -top-10 w-48 h-48 bg-white opacity-10 rounded-full blur-2xl group-hover:scale-150 transition-transform duration-500"></div>
                     <div class="relative p-10 flex items-center">

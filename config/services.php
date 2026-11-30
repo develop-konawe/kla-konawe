@@ -49,4 +49,8 @@ return [
         'timeout' => (int) env('ORPEG_TIMEOUT', 15),
     ],
 
+    'lapor' => [
+        'url' => env('LAPOR_PENGADUAN_URL', 'https://lapor.konawekab.go.id/lapor?kategori_id=10'),
+    ],
+
 ];

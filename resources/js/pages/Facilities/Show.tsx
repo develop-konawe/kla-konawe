@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { motion } from 'framer-motion';
 import { useState } from 'react';
+import { useLaporUrl } from '../../constants/links';
 import AppLayout from '../../layouts/AppLayout';
 import { type Facility } from '../../types';
 
@@ -16,6 +17,7 @@ function getImageUrl(path?: string | null): string {
 }
 
 export default function FacilityShow({ facility, relatedFacilities = [] }: FacilityShowProps) {
+    const laporUrl = useLaporUrl();
     const [copied, setCopied] = useState(false);
     const [addressCopied, setAddressCopied] = useState(false);
 
@@ -402,12 +404,14 @@ export default function FacilityShow({ facility, relatedFacilities = [] }: Facil
                                     Bantu Pemerintah Kabupaten Konawe menjaga kualitas fasilitas ramah anak dengan mengirimkan aspirasi atau pengaduan secara langsung.
                                 </p>
                             </div>
-                            <Link
-                                href="/pengaduan"
+                            <a
+                                href={laporUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
                                 className="px-6 py-3 rounded-2xl bg-white text-teal-700 font-bold text-sm shadow-md hover:bg-teal-50 transition active:scale-95 flex-shrink-0"
                             >
                                 Kirim Pengaduan
-                            </Link>
+                            </a>
                         </div>
                     </motion.div>
 

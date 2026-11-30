@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { motion, useInView } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
+import { useLaporUrl } from '../constants/links';
 import AppLayout from '../layouts/AppLayout';
 import { type AgendaEvent, type HomeProps, type Post, type Statistic } from '../types';
 
@@ -455,6 +456,7 @@ function IndicatorCard({ stat, index }: { stat: Statistic; index: number }) {
 
 // ─── Home Page ────────────────────────────────────────────────────────────────
 export default function Home({ latestNews, upcomingEvents, stats, indicators }: HomeProps) {
+    const laporUrl = useLaporUrl();
     const [selectedKlaster, setSelectedKlaster] = useState<string>('all');
     const displayIndicators = (indicators && indicators.length > 0) ? indicators : fallbackIndicators;
 
@@ -543,15 +545,17 @@ export default function Home({ latestNews, upcomingEvents, stats, indicators }: 
                         >
                             Tentang KLA
                         </Link>
-                        <Link
-                            href="/pengaduan"
+                        <a
+                            href={laporUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
                             className="bg-white text-gray-900 hover:text-secondary-600 font-black py-4 px-8 rounded-full shadow-lg border border-gray-100 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl text-lg flex items-center justify-center space-x-2"
                         >
                             <svg className="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                             </svg>
                             <span>Lapor &amp; Pengaduan</span>
-                        </Link>
+                        </a>
                     </motion.div>
 
                     {/* Hero stats bar */}
@@ -856,14 +860,19 @@ export default function Home({ latestNews, upcomingEvents, stats, indicators }: 
                             transition={{ duration: 0.5, delay: 0.1 }}
                             whileHover={{ scale: 1.02 }}
                         >
-                            <Link href="/pengaduan" className="group block relative rounded-3xl overflow-hidden">
+                            <a
+                                href={laporUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="group block relative rounded-3xl overflow-hidden"
+                            >
                                 <div className="absolute inset-0 bg-gradient-to-br from-secondary-500 to-red-500 opacity-90" />
                                 <div className="absolute -left-10 -top-10 w-48 h-48 bg-white opacity-10 rounded-full blur-2xl group-hover:scale-150 transition-transform duration-500" />
                                 <div className="relative p-9 flex items-center">
                                     <div className="flex-grow">
                                         <h3 className="text-2xl font-black text-white mb-2">Pengaduan</h3>
                                         <p className="text-red-100 font-medium">
-                                            Lapor secara rahasia jika menemukan pelanggaran hak anak.
+                                            Lapor pengaduan kekerasan anak &amp; perempuan melalui lapor.konawekab.go.id.
                                         </p>
                                     </div>
                                     <div className="w-14 h-14 bg-white/20 rounded-full flex items-center justify-center text-white backdrop-blur-md flex-shrink-0 ml-6 group-hover:translate-x-2 transition-transform">
@@ -872,7 +881,7 @@ export default function Home({ latestNews, upcomingEvents, stats, indicators }: 
                                         </svg>
                                     </div>
                                 </div>
-                            </Link>
+                            </a>
                         </motion.div>
                     </div>
                 </div>

@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useState } from 'react';
+import { useLaporUrl } from '../constants/links';
 import AppLayout from '../layouts/AppLayout';
 import { type Page } from '../types';
 
@@ -219,7 +220,7 @@ const FAQS = [
     },
     {
         q: 'Siapa yang dapat melapor jika terjadi kekerasan terhadap anak?',
-        a: 'Siapa saja: anak korban, teman sebaya, orang tua, guru, maupun masyarakat sekitar yang melihat atau mendengar adanya indikasi kekerasan, pelecehan, atau penelantaran anak. Laporan dapat dikirimkan melalui menu Pengaduan di portal ini atau via Hotline UPTD PPA Konawe 24 Jam.',
+        a: 'Siapa saja: anak korban, teman sebaya, orang tua, guru, maupun masyarakat sekitar yang melihat atau mendengar adanya indikasi kekerasan, pelecehan, atau penelantaran anak. Laporan dapat dikirimkan melalui menu Lapor/Pengaduan (lapor.konawekab.go.id) atau via Hotline UPTD PPA Konawe 24 Jam.',
     },
     {
         q: 'Apakah seluruh layanan bagi anak di portal ini dipungut biaya?',
@@ -252,6 +253,7 @@ const QUIZ_QUESTIONS = [
 ];
 
 export default function About({ page, stats }: AboutProps) {
+    const laporUrl = useLaporUrl();
     const [activeTab, setActiveTab] = useState<'overview' | 'clusters' | 'governance' | 'roadmap' | 'regulations'>('overview');
     const [selectedClusterId, setSelectedClusterId] = useState<number>(1);
     const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
@@ -1141,12 +1143,14 @@ export default function About({ page, stats }: AboutProps) {
                             >
                                 Cari Fasilitas Terdekat
                             </Link>
-                            <Link
-                                href="/pengaduan"
+                            <a
+                                href={laporUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
                                 className="px-6 py-3.5 rounded-full bg-slate-900/60 hover:bg-slate-900 border border-white/20 text-white font-bold text-sm shadow-md transition active:scale-95"
                             >
                                 Kirim Pengaduan / Aspirasi
-                            </Link>
+                            </a>
                         </div>
                     </div>
                 </div>

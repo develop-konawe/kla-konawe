@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { motion } from 'framer-motion';
 import { useState } from 'react';
+import { useLaporUrl } from '../../constants/links';
 import AppLayout from '../../layouts/AppLayout';
 import { type Service } from '../../types';
 
@@ -32,6 +33,7 @@ function formatWhatsAppNumber(phone?: string | null): string | null {
 }
 
 export default function ServiceShow({ service, relatedServices = [] }: ServiceShowProps) {
+    const laporUrl = useLaporUrl();
     const [copied, setCopied] = useState(false);
     const [contactCopied, setContactCopied] = useState(false);
 
@@ -194,12 +196,14 @@ export default function ServiceShow({ service, relatedServices = [] }: ServiceSh
                                         WhatsApp
                                     </a>
                                 ) : (
-                                    <Link
-                                        href="/pengaduan"
+                                    <a
+                                        href={laporUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
                                         className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary-500 hover:bg-primary-400 text-white text-sm font-bold shadow-md shadow-primary-950/30 transition active:scale-95"
                                     >
                                         Kirim Pertanyaan
-                                    </Link>
+                                    </a>
                                 )}
                             </div>
                         </div>
@@ -371,12 +375,14 @@ export default function ServiceShow({ service, relatedServices = [] }: ServiceSh
                                 </p>
                             </div>
                             <div className="flex flex-col sm:flex-row items-center gap-3 flex-shrink-0">
-                                <Link
-                                    href="/pengaduan"
+                                <a
+                                    href={laporUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
                                     className="px-6 py-3 rounded-2xl bg-white text-primary-700 font-bold text-sm shadow-md hover:bg-primary-50 transition active:scale-95 w-full sm:w-auto text-center"
                                 >
                                     Buat Laporan Kasus
-                                </Link>
+                                </a>
                             </div>
                         </div>
                     </motion.div>
