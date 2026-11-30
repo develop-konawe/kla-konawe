@@ -75,6 +75,7 @@ export interface Organization {
     name: string;
     code?: string | null;
     type?: string | null;
+    type_label?: string | null;
     address?: string | null;
     phone?: string | null;
     email?: string | null;

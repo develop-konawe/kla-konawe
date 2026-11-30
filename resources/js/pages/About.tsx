@@ -3,16 +3,18 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useState } from 'react';
 import { useLaporUrl } from '../constants/links';
 import AppLayout from '../layouts/AppLayout';
-import { type Page } from '../types';
+import { type Organization, type Page } from '../types';
 
 interface AboutProps {
     page?: Page | null;
     stats?: {
         facilities_count: number;
         services_count: number;
+        organizations_count?: number;
         clusters_count: number;
         districts_count: number;
     };
+    organizations?: Organization[];
 }
 
 interface ClusterDetail {
@@ -154,56 +156,34 @@ const CLUSTERS: ClusterDetail[] = [
     },
 ];
 
-const GUGUS_TUGAS = [
+const ORG_TYPE_META: Record<
+    string,
     {
-        name: 'Badan Perencanaan Pembangunan Daerah (Bappeda)',
-        role: 'Perencanaan & Penganggaran',
-        desc: 'Memastikan seluruh indikator KLA terintegrasi dalam RPJMD, Renstra, dan RKPD Kabupaten Konawe.',
-        icon: 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z',
+        label: string;
+        badgeClass: string;
+        iconBgClass: string;
+        iconPath: string;
+    }
+> = {
+    pemda: {
+        label: 'Pemda Konawe',
+        badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        iconBgClass: 'bg-emerald-50 text-emerald-600',
+        iconPath: 'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4',
     },
-    {
-        name: 'Dinas P3A Kab. Konawe',
-        role: 'Sekretariat & Koordinator Utama',
-        desc: 'Penyelenggara koordinasi teknis, monitoring evaluasi, pendampingan UPTD PPA, dan penguatan Forum Anak.',
-        icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z',
+    vertikal: {
+        label: 'Instansi Vertikal',
+        badgeClass: 'bg-sky-50 text-sky-700 border-sky-200',
+        iconBgClass: 'bg-sky-50 text-sky-600',
+        iconPath: 'M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3',
     },
-    {
-        name: 'Dinas Pendidikan & Kebudayaan',
-        role: 'Pendidikan & Sekolah Ramah Anak',
-        desc: 'Standardisasi Sekolah Ramah Anak (SRA), pencegahan putus sekolah, dan rute aman selamat sekolah.',
-        icon: 'M12 14l9-5-9-5-9 5 9 5z M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z',
+    mitra: {
+        label: 'Mitra KLA',
+        badgeClass: 'bg-amber-50 text-amber-700 border-amber-200',
+        iconBgClass: 'bg-amber-50 text-amber-600',
+        iconPath: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z',
     },
-    {
-        name: 'Dinas Kesehatan & RSUD Konawe',
-        role: 'Kesehatan Dasar & Gizi Balita',
-        desc: 'Pelayanan Ramah Anak di Puskesmas (PRAP), penanganan stunting, imunisasi lengkap, dan PKPR.',
-        icon: 'M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z',
-    },
-    {
-        name: 'Dinas Kependudukan & Pencatatan Sipil',
-        role: 'Hak Sipil & Identitas Anak',
-        desc: 'Percepatan kepemilikan Akta Kelahiran dan Kartu Identitas Anak (KIA) secara daring dan jemput bola.',
-        icon: 'M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0',
-    },
-    {
-        name: 'Dinas Komunikasi & Informatika',
-        role: 'Informasi Layak Anak & Portal KLA',
-        desc: 'Pengembangan portal terpadu KLA, perlindungan anak di ranah siber, dan penyebaran konten edukatif.',
-        icon: 'M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9',
-    },
-    {
-        name: 'Kepolisian Resor (Polres) & Kejaksaan',
-        role: 'Penegakan Hukum & Restoratif',
-        desc: 'Penerapan diversi bagi anak berhadapan hukum dan penindakan tegas bagi pelaku kekerasan anak.',
-        icon: 'M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3',
-    },
-    {
-        name: 'Forum Anak Konawe (FAK)',
-        role: 'Pelopor & Pelapor (2P)',
-        desc: 'Wadah partisipasi murni anak untuk menyampaikan suara, aspirasi, serta edukasi sebaya di 28 kecamatan.',
-        icon: 'M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z',
-    },
-];
+};
 
 const FAQS = [
     {
@@ -252,17 +232,38 @@ const QUIZ_QUESTIONS = [
     },
 ];
 
-export default function About({ page, stats }: AboutProps) {
+export default function About({ page, stats, organizations = [] }: AboutProps) {
     const laporUrl = useLaporUrl();
     const [activeTab, setActiveTab] = useState<'overview' | 'clusters' | 'governance' | 'roadmap' | 'regulations'>('overview');
     const [selectedClusterId, setSelectedClusterId] = useState<number>(1);
     const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+    const [selectedOrgType, setSelectedOrgType] = useState<'all' | 'pemda' | 'vertikal' | 'mitra'>('all');
+    const [orgSearch, setOrgSearch] = useState<string>('');
 
     // Quiz states
     const [quizAnswers, setQuizAnswers] = useState<{ [key: number]: number }>({});
     const [quizSubmitted, setQuizSubmitted] = useState<boolean>(false);
 
     const activeCluster = CLUSTERS.find((c) => c.id === selectedClusterId) || CLUSTERS[0];
+
+    const orgCounts = {
+        all: organizations.length,
+        pemda: organizations.filter((o) => (o.type || 'pemda') === 'pemda').length,
+        vertikal: organizations.filter((o) => o.type === 'vertikal').length,
+        mitra: organizations.filter((o) => o.type === 'mitra').length,
+    };
+
+    const filteredOrganizations = organizations.filter((org) => {
+        const orgType = org.type || 'pemda';
+        const matchesType = selectedOrgType === 'all' || orgType === selectedOrgType;
+        const q = orgSearch.trim().toLowerCase();
+        const matchesSearch =
+            q === '' ||
+            org.name.toLowerCase().includes(q) ||
+            (org.code || '').toLowerCase().includes(q) ||
+            (org.address || '').toLowerCase().includes(q);
+        return matchesType && matchesSearch;
+    });
 
     const handleQuizOptionClick = (questionId: number, optionIndex: number) => {
         if (quizSubmitted) return;
@@ -741,31 +742,166 @@ export default function About({ page, stats }: AboutProps) {
                                 </p>
                             </div>
 
-                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                                {GUGUS_TUGAS.map((inst, index) => (
-                                    <div
-                                        key={index}
-                                        className="bg-white rounded-3xl p-6 border border-slate-100 shadow-md hover:shadow-xl hover:-translate-y-1 transition duration-300 flex flex-col justify-between"
-                                    >
-                                        <div>
-                                            <div className="w-12 h-12 rounded-2xl bg-primary-50 text-primary-600 flex items-center justify-center mb-4">
-                                                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={inst.icon} />
-                                                </svg>
-                                            </div>
-                                            <span className="text-[11px] font-bold uppercase tracking-wider text-primary-600 block mb-1">
-                                                {inst.role}
-                                            </span>
-                                            <h4 className="text-base font-bold text-slate-900 mb-2 leading-snug">
-                                                {inst.name}
-                                            </h4>
-                                            <p className="text-xs text-slate-500 leading-relaxed">
-                                                {inst.desc}
-                                            </p>
-                                        </div>
+                            {/* FILTER & PENCARIAN GUGUS TUGAS */}
+                            {organizations.length > 0 && (
+                                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white rounded-2xl p-4 border border-slate-100 shadow-sm">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        {(
+                                            [
+                                                { key: 'all', label: 'Semua' },
+                                                { key: 'pemda', label: 'Pemda Konawe' },
+                                                { key: 'vertikal', label: 'Instansi Vertikal' },
+                                                { key: 'mitra', label: 'Mitra KLA' },
+                                            ] as const
+                                        ).map((tab) => {
+                                            const active = selectedOrgType === tab.key;
+                                            return (
+                                                <button
+                                                    key={tab.key}
+                                                    type="button"
+                                                    onClick={() => setSelectedOrgType(tab.key)}
+                                                    className={`px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${
+                                                        active
+                                                            ? 'bg-primary-600 text-white shadow-sm'
+                                                            : 'bg-slate-50 text-slate-600 hover:bg-slate-100'
+                                                    }`}
+                                                >
+                                                    <span>{tab.label}</span>
+                                                    <span
+                                                        className={`px-1.5 py-0.5 rounded-full text-[10px] ${
+                                                            active
+                                                                ? 'bg-white/20 text-white'
+                                                                : 'bg-slate-200/70 text-slate-600'
+                                                        }`}
+                                                    >
+                                                        {orgCounts[tab.key]}
+                                                    </span>
+                                                </button>
+                                            );
+                                        })}
                                     </div>
-                                ))}
-                            </div>
+
+                                    <div className="relative w-full md:w-72">
+                                        <svg
+                                            className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            viewBox="0 0 24 24"
+                                        >
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                        </svg>
+                                        <input
+                                            type="text"
+                                            value={orgSearch}
+                                            onChange={(e) => setOrgSearch(e.target.value)}
+                                            placeholder="Cari OPD / instansi / kode..."
+                                            className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-primary-400 focus:ring-2 focus:ring-primary-100 text-xs font-medium text-slate-700 outline-none transition"
+                                        />
+                                    </div>
+                                </div>
+                            )}
+
+                            {organizations.length === 0 ? (
+                                <div className="bg-white rounded-3xl p-12 border border-slate-100 shadow-sm text-center">
+                                    <div className="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-4">
+                                        <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5" />
+                                        </svg>
+                                    </div>
+                                    <h3 className="text-lg font-bold text-slate-800 mb-1">Belum Ada Data Gugus Tugas</h3>
+                                    <p className="text-sm text-slate-500">
+                                        Data anggota Gugus Tugas / OPD KLA belum ditambahkan melalui panel admin.
+                                    </p>
+                                </div>
+                            ) : filteredOrganizations.length === 0 ? (
+                                <div className="bg-white rounded-3xl p-10 border border-slate-100 shadow-sm text-center">
+                                    <p className="text-sm font-semibold text-slate-700 mb-3">
+                                        Tidak ditemukan instansi yang sesuai dengan pencarian atau filter.
+                                    </p>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setSelectedOrgType('all');
+                                            setOrgSearch('');
+                                        }}
+                                        className="px-4 py-2 rounded-xl bg-primary-50 text-primary-700 hover:bg-primary-100 text-xs font-bold transition"
+                                    >
+                                        Tampilkan Semua Instansi
+                                    </button>
+                                </div>
+                            ) : (
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                    {filteredOrganizations.map((org) => {
+                                        const meta = ORG_TYPE_META[org.type || 'pemda'] || ORG_TYPE_META.pemda;
+                                        const hasMeta = Boolean(org.address || org.phone || org.email);
+
+                                        return (
+                                            <div
+                                                key={org.id}
+                                                className="bg-white rounded-3xl p-6 border border-slate-100 shadow-md hover:shadow-xl hover:-translate-y-1 transition duration-300 flex flex-col justify-between"
+                                            >
+                                                <div>
+                                                    <div className="flex items-start justify-between gap-3 mb-4">
+                                                        <div className={`w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 ${meta.iconBgClass}`}>
+                                                            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={meta.iconPath} />
+                                                            </svg>
+                                                        </div>
+                                                        <div className="flex flex-wrap items-center justify-end gap-1.5">
+                                                            <span className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border ${meta.badgeClass}`}>
+                                                                {org.type_label || meta.label}
+                                                            </span>
+                                                            {org.code && (
+                                                                <span className="text-[10px] font-mono font-bold px-2 py-1 rounded-full bg-slate-100 text-slate-600">
+                                                                    {org.code}
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                    </div>
+
+                                                    <h4 className="text-base font-bold text-slate-900 mb-3 leading-snug">
+                                                        {org.name}
+                                                    </h4>
+
+                                                    {hasMeta ? (
+                                                        <div className="space-y-2 text-xs text-slate-500">
+                                                            {org.address && (
+                                                                <div className="flex items-start gap-2">
+                                                                    <svg className="w-4 h-4 text-slate-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                                    </svg>
+                                                                    <span className="leading-relaxed">{org.address}</span>
+                                                                </div>
+                                                            )}
+                                                            {org.phone && (
+                                                                <div className="flex items-center gap-2">
+                                                                    <svg className="w-4 h-4 text-slate-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                                                                    </svg>
+                                                                    <span>{org.phone}</span>
+                                                                </div>
+                                                            )}
+                                                            {org.email && (
+                                                                <div className="flex items-center gap-2">
+                                                                    <svg className="w-4 h-4 text-slate-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                                                                    </svg>
+                                                                    <span className="truncate">{org.email}</span>
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                    ) : (
+                                                        <p className="text-xs text-slate-500 leading-relaxed">
+                                                            Anggota aktif Gugus Tugas Kabupaten Layak Anak (KLA) Kabupaten Konawe.
+                                                        </p>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            )}
 
                             {/* FORUM ANAK SPOTLIGHT */}
                             <div className="bg-gradient-to-r from-amber-500 via-orange-500 to-rose-600 rounded-3xl p-8 sm:p-12 text-white shadow-xl shadow-orange-500/20 relative overflow-hidden">

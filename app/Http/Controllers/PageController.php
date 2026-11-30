@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Facility;
+use App\Models\Organization;
 use App\Models\Page;
 use App\Models\Service;
 use Illuminate\Http\Request;
@@ -17,11 +18,29 @@ class PageController extends Controller
                     ->first();
 
         if ($slug === 'tentang-kla') {
+            $organizations = Organization::query()
+                ->where('is_active', true)
+                ->orderByRaw("CASE WHEN LOWER(COALESCE(type, '')) IN ('pemda','dinas','badan','kecamatan','sekretariat','satpol_pp','inspektorat','puskesmas','kelurahan','opd','') THEN 1 WHEN LOWER(type) = 'vertikal' THEN 2 ELSE 3 END")
+                ->orderBy('name')
+                ->get(['id', 'name', 'code', 'type', 'address', 'phone', 'email'])
+                ->map(fn (Organization $org) => [
+                    'id'         => $org->id,
+                    'name'       => $org->name,
+                    'code'       => $org->code,
+                    'type'       => Organization::normalizeType($org->type),
+                    'type_label' => Organization::getTypeLabel($org->type),
+                    'address'    => $org->address,
+                    'phone'      => $org->phone,
+                    'email'      => $org->email,
+                ])
+                ->values();
+
             $stats = [
-                'facilities_count' => Facility::count(),
-                'services_count'   => Service::where('status', 'published')->count(),
-                'clusters_count'   => 5,
-                'districts_count'  => 28,
+                'facilities_count'    => Facility::count(),
+                'services_count'      => Service::where('status', 'published')->count(),
+                'organizations_count' => $organizations->count(),
+                'clusters_count'      => 5,
+                'districts_count'     => 28,
             ];
 
             return Inertia::render('About', [
@@ -32,7 +51,8 @@ class PageController extends Controller
                     'excerpt' => $page->excerpt,
                     'content' => $page->content,
                 ] : null,
-                'stats' => $stats,
+                'stats'         => $stats,
+                'organizations' => $organizations,
             ]);
         }
 
