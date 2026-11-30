@@ -19,31 +19,23 @@ class DummyDataSeeder extends Seeder
         Schema::disableForeignKeyConstraints();
 
         // ---------------------------------------------------------------------
-        // 1. Organisasi / Instansi Terkait KLA Konawe (API Orpeg / Fallback)
+        // 1. Organisasi / Instansi Gugus Tugas KLA Konawe (Default Seeder)
         // ---------------------------------------------------------------------
-        $this->command->info('1/10 Seeding Organisasi Terkait KLA (API Orpeg / Fallback)...');
-        
-        $orpegService = app(\App\Services\OrpegService::class);
-        $syncResult = $orpegService->syncUnitsToDatabase();
+        $this->command->info('1/10 Seeding Organisasi Gugus Tugas KLA...');
 
-        if ($syncResult['success'] && $syncResult['total'] > 0) {
-            $this->command->info("   -> Sukses sinkronisasi {$syncResult['total']} unit dari API Orpeg!");
-        } else {
-            $this->command->warn("   -> API Orpeg tidak dapat dijangkau, menggunakan fallback OPD default.");
-            $defaultOrganizations = [
-                ['name' => 'Dinas Pemberdayaan Perempuan dan Perlindungan Anak (DP3A) Kab. Konawe', 'type' => 'dinas', 'code' => 'D0024'],
-                ['name' => 'Dinas Kesehatan Kab. Konawe', 'type' => 'dinas', 'code' => 'D0004'],
-                ['name' => 'Dinas Pendidikan dan Kebudayaan Kab. Konawe', 'type' => 'dinas', 'code' => 'D0005'],
-                ['name' => 'Dinas Kependudukan dan Pencatatan Sipil Kab. Konawe', 'type' => 'dinas', 'code' => 'D0006'],
-                ['name' => 'Dinas Sosial Kab. Konawe', 'type' => 'dinas', 'code' => 'D0025'],
-                ['name' => 'Dinas Komunikasi dan Informatika Kab. Konawe', 'type' => 'dinas', 'code' => 'D0018'],
-            ];
-            foreach ($defaultOrganizations as $org) {
-                DB::table('organizations')->updateOrInsert(
-                    ['code' => $org['code']],
-                    array_merge($org, ['is_active' => true, 'created_at' => now(), 'updated_at' => now()])
-                );
-            }
+        $defaultOrganizations = [
+            ['name' => 'Dinas Pemberdayaan Perempuan dan Perlindungan Anak', 'type' => 'pemda', 'code' => 'D0024'],
+            ['name' => 'Dinas Kesehatan', 'type' => 'pemda', 'code' => 'D0004'],
+            ['name' => 'Dinas Pendidikan dan Kebudayaan', 'type' => 'pemda', 'code' => 'D0005'],
+            ['name' => 'Dinas Kependudukan dan Pencatatan Sipil', 'type' => 'pemda', 'code' => 'D0006'],
+            ['name' => 'Dinas Sosial', 'type' => 'pemda', 'code' => 'D0025'],
+            ['name' => 'Dinas Komunikasi dan Informatika', 'type' => 'pemda', 'code' => 'D0018'],
+        ];
+        foreach ($defaultOrganizations as $org) {
+            DB::table('organizations')->updateOrInsert(
+                ['code' => $org['code']],
+                array_merge($org, ['is_active' => true, 'created_at' => now(), 'updated_at' => now()])
+            );
         }
 
         // Pastikan wadah Forum Anak Daerah (FAD) Konawe terdaftar
@@ -51,7 +43,7 @@ class DummyDataSeeder extends Seeder
             ['code' => 'ORG-FAD-KNW'],
             [
                 'name' => 'Forum Anak Daerah (FAD) Kabupaten Konawe',
-                'type' => 'lsm',
+                'type' => 'mitra',
                 'code' => 'ORG-FAD-KNW',
                 'address' => 'Sekretariat Bersama Gedung Pemuda, Unaaha, Konawe',
                 'phone' => '081234567890',

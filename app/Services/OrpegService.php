@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Models\Organization;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -360,74 +359,6 @@ class OrpegService
                 'message' => 'Koneksi API Orpeg gagal: ' . $e->getMessage(),
             ];
         }
-    }
-
-    /**
-     * Melakukan sinkronisasi Unit Organisasi dari API Orpeg ke tabel `organizations`.
-     *
-     * @return array{success: bool, total: int, created: int, updated: int, message: string, from_fallback: bool}
-     */
-    public function syncUnitsToDatabase(): array
-    {
-        $result = $this->getUnits(useFallbackOnFailure: true);
-
-        if (! $result['success'] || empty($result['data'])) {
-            return [
-                'success' => false,
-                'total' => 0,
-                'created' => 0,
-                'updated' => 0,
-                'message' => $result['message'],
-                'from_fallback' => false,
-            ];
-        }
-
-        $units = $result['data'];
-        $createdCount = 0;
-        $updatedCount = 0;
-
-        foreach ($units as $unit) {
-            $code = trim((string) ($unit['id_unit'] ?? ''));
-            $name = trim((string) ($unit['nama_unit'] ?? ''));
-
-            if ($code === '' || $name === '') {
-                continue;
-            }
-
-            $type = Organization::TYPE_PEMDA;
-
-            $existing = Organization::where('code', $code)->first();
-
-            if ($existing) {
-                $existing->update([
-                    'name' => $name,
-                    'type' => $type,
-                    'is_active' => true,
-                ]);
-                $updatedCount++;
-            } else {
-                Organization::create([
-                    'code' => $code,
-                    'name' => $name,
-                    'type' => $type,
-                    'is_active' => true,
-                ]);
-                $createdCount++;
-            }
-        }
-
-        $this->clearUnitsCache();
-
-        $sourceText = ! empty($result['from_fallback']) ? ' (Snapshot Master Orpeg)' : ' (Live API Orpeg)';
-
-        return [
-            'success' => true,
-            'total' => count($units),
-            'created' => $createdCount,
-            'updated' => $updatedCount,
-            'message' => "Berhasil menyinkronkan " . count($units) . " unit organisasi Pemkab Konawe{$sourceText}: $createdCount baru, $updatedCount diperbarui.",
-            'from_fallback' => (bool) ($result['from_fallback'] ?? false),
-        ];
     }
 
     /**
