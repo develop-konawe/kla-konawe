@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Organization;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -10,6 +11,8 @@ use Throwable;
 
 class OrpegService
 {
+    public const UNITS_CACHE_KEY = 'orpeg.units.list';
+
     protected string $baseUrl;
     protected string $username;
     protected string $password;
@@ -105,6 +108,125 @@ class OrpegService
             'message' => 'Gagal terhubung ke API Orpeg dan data cadangan dinonaktifkan.',
             'from_fallback' => false,
         ];
+    }
+
+    /**
+     * Mengambil daftar unit organisasi dari cache atau live API Orpeg
+     * dengan timeout cepat agar dropdown form Filament tetap responsif.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function getCachedUnits(): array
+    {
+        $cached = Cache::get(self::UNITS_CACHE_KEY);
+        if (is_array($cached) && count($cached) > 0) {
+            return $cached;
+        }
+
+        try {
+            $response = Http::timeout(5)
+                ->connectTimeout(5)
+                ->acceptJson()
+                ->withBasicAuth($this->username, $this->password)
+                ->get("{$this->baseUrl}/units");
+
+            if ($response->successful()) {
+                $units = $response->json('data');
+
+                if (is_array($units) && count($units) > 0) {
+                    Cache::put(self::UNITS_CACHE_KEY, $units, now()->addHour());
+
+                    return $units;
+                }
+            }
+        } catch (Throwable $e) {
+            Log::warning('Orpeg API interactive dropdown fetch failed, using fallback snapshot', [
+                'error' => $e->getMessage(),
+            ]);
+        }
+
+        $fallback = $this->getKonaweOpdFallbackData();
+        Cache::put(self::UNITS_CACHE_KEY, $fallback, now()->addMinutes(5));
+
+        return $fallback;
+    }
+
+    /**
+     * Mengembalikan opsi dropdown [id_unit => "Nama Unit (id_unit)"] dari API Orpeg.
+     *
+     * @return array<string, string>
+     */
+    public function getUnitsForSelect(): array
+    {
+        $options = [];
+
+        foreach ($this->getCachedUnits() as $unit) {
+            $id = trim((string) ($unit['id_unit'] ?? ''));
+            $name = trim((string) ($unit['nama_unit'] ?? ''));
+
+            if ($id === '' || $name === '') {
+                continue;
+            }
+
+            $options[$id] = "{$name} ({$id})";
+        }
+
+        return $options;
+    }
+
+    /**
+     * Mencari satu unit organisasi berdasarkan id_unit.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function findUnitById(?string $idUnit): ?array
+    {
+        if ($idUnit === null || trim($idUnit) === '') {
+            return null;
+        }
+
+        $needle = trim($idUnit);
+
+        foreach ($this->getCachedUnits() as $unit) {
+            if (trim((string) ($unit['id_unit'] ?? '')) === $needle) {
+                return $unit;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Mencari id_unit berdasarkan kode atau nama unit organisasi.
+     */
+    public function findUnitIdByCodeOrName(?string $code, ?string $name): ?string
+    {
+        $units = $this->getCachedUnits();
+
+        if ($code !== null && trim($code) !== '') {
+            $needleCode = trim($code);
+            foreach ($units as $unit) {
+                if (trim((string) ($unit['id_unit'] ?? '')) === $needleCode) {
+                    return $needleCode;
+                }
+            }
+        }
+
+        if ($name !== null && trim($name) !== '') {
+            $needleName = Str::lower(trim($name));
+            foreach ($units as $unit) {
+                if (Str::lower(trim((string) ($unit['nama_unit'] ?? ''))) === $needleName) {
+                    return trim((string) ($unit['id_unit'] ?? '')) ?: null;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    public function clearUnitsCache(): void
+    {
+        Cache::forget(self::UNITS_CACHE_KEY);
     }
 
     /**
@@ -272,7 +394,7 @@ class OrpegService
                 continue;
             }
 
-            $type = $this->determineOrganizationType($name);
+            $type = Organization::TYPE_PEMDA;
 
             $existing = Organization::where('code', $code)->first();
 
@@ -293,6 +415,8 @@ class OrpegService
                 $createdCount++;
             }
         }
+
+        $this->clearUnitsCache();
 
         $sourceText = ! empty($result['from_fallback']) ? ' (Snapshot Master Orpeg)' : ' (Live API Orpeg)';
 

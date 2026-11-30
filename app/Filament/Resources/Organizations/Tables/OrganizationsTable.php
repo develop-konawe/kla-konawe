@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Organizations\Tables;
 
+use App\Models\Organization;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -10,6 +11,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class OrganizationsTable
 {
@@ -30,17 +32,14 @@ class OrganizationsTable
                     ->weight('bold')
                     ->wrap(),
                 TextColumn::make('type')
-                    ->label('Klasifikasi')
+                    ->label('Jenis Lembaga')
                     ->badge()
-                    ->colors([
-                        'success' => 'dinas',
-                        'info' => 'badan',
-                        'warning' => 'kecamatan',
-                        'primary' => 'sekretariat',
-                        'danger' => 'satpol_pp',
-                        'gray' => 'opd',
-                    ])
-                    ->formatStateUsing(fn (?string $state) => strtoupper($state ?? '-'))
+                    ->color(fn (?string $state): string => match (Organization::normalizeType($state)) {
+                        Organization::TYPE_PEMDA => 'success',
+                        Organization::TYPE_VERTIKAL => 'info',
+                        Organization::TYPE_MITRA => 'warning',
+                    })
+                    ->formatStateUsing(fn (?string $state): string => Organization::getTypeLabel($state))
                     ->sortable(),
                 TextColumn::make('phone')
                     ->label('Telepon / Kontak')
@@ -62,16 +61,25 @@ class OrganizationsTable
             ])
             ->filters([
                 SelectFilter::make('type')
-                    ->label('Klasifikasi')
-                    ->options([
-                        'dinas' => 'Dinas',
-                        'badan' => 'Badan',
-                        'kecamatan' => 'Kecamatan',
-                        'sekretariat' => 'Sekretariat',
-                        'satpol_pp' => 'Satpol PP',
-                        'lsm' => 'LSM / Non-Pemda',
-                        'opd' => 'OPD Lainnya',
-                    ]),
+                    ->label('Jenis Lembaga')
+                    ->options(Organization::TYPE_OPTIONS)
+                    ->query(function (Builder $query, array $data): Builder {
+                        $value = $data['value'] ?? null;
+
+                        if (blank($value)) {
+                            return $query;
+                        }
+
+                        if ($value === Organization::TYPE_PEMDA) {
+                            return $query->whereIn('type', Organization::PEMDA_TYPES);
+                        }
+
+                        if ($value === Organization::TYPE_MITRA) {
+                            return $query->whereIn('type', [Organization::TYPE_MITRA, 'lsm']);
+                        }
+
+                        return $query->where('type', $value);
+                    }),
                 TernaryFilter::make('is_active')
                     ->label('Status Aktif'),
             ])

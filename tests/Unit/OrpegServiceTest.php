@@ -131,5 +131,61 @@ class OrpegServiceTest extends TestCase
         $this->assertEquals('satpol_pp', $service->determineOrganizationType('Satuan Polisi Pamong Praja'));
         $this->assertEquals('opd', $service->determineOrganizationType('Pusat Layanan Terpadu'));
     }
+
+    public function test_it_returns_cached_dropdown_options_and_finds_unit(): void
+    {
+        Http::fake([
+            'https://orpeg.konawekab.go.id/api/v1/units' => Http::response([
+                'status' => true,
+                'message' => 'OK',
+                'data' => [
+                    [
+                        'id_unit' => 'D0024',
+                        'nama_unit' => 'Dinas Pemberdayaan Perempuan dan Perlindungan Anak',
+                    ],
+                    [
+                        'id_unit' => 'D0036',
+                        'nama_unit' => 'Kecamatan Unaaha',
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        $service = new OrpegService();
+        $service->clearUnitsCache();
+
+        $options = $service->getUnitsForSelect();
+        $this->assertEquals([
+            'D0024' => 'Dinas Pemberdayaan Perempuan dan Perlindungan Anak (D0024)',
+            'D0036' => 'Kecamatan Unaaha (D0036)',
+        ], $options);
+
+        $unit = $service->findUnitById('D0024');
+        $this->assertNotNull($unit);
+        $this->assertEquals('Dinas Pemberdayaan Perempuan dan Perlindungan Anak', $unit['nama_unit']);
+
+        $this->assertEquals('D0036', $service->findUnitIdByCodeOrName(null, 'Kecamatan Unaaha'));
+        $this->assertEquals('D0024', $service->findUnitIdByCodeOrName('D0024', null));
+    }
+
+    public function test_organization_type_helpers_group_pemda_types_correctly(): void
+    {
+        $this->assertTrue(Organization::isPemdaType('pemda'));
+        $this->assertTrue(Organization::isPemdaType('dinas'));
+        $this->assertTrue(Organization::isPemdaType('badan'));
+        $this->assertTrue(Organization::isPemdaType('kecamatan'));
+        $this->assertFalse(Organization::isPemdaType('vertikal'));
+        $this->assertFalse(Organization::isPemdaType('mitra'));
+
+        $this->assertEquals('pemda', Organization::normalizeType('dinas'));
+        $this->assertEquals('pemda', Organization::normalizeType('kecamatan'));
+        $this->assertEquals('vertikal', Organization::normalizeType('vertikal'));
+        $this->assertEquals('mitra', Organization::normalizeType('mitra'));
+        $this->assertEquals('mitra', Organization::normalizeType('lsm'));
+
+        $this->assertEquals('Pemda Konawe', Organization::getTypeLabel('dinas'));
+        $this->assertEquals('Instansi Vertikal', Organization::getTypeLabel('vertikal'));
+        $this->assertEquals('Mitra KLA', Organization::getTypeLabel('mitra'));
+    }
 }
 
